@@ -80,6 +80,14 @@
         <p id="remarksHelp" class="mb-2"></p>
         <textarea class="form-control" id="remarks" name="remarks" rows="3"></textarea>
 
+        <div class="mt-4">
+          <label for="googleLineFirst" class="d-flex align-items-start mb-1">
+            <input id="googleLineFirst" type="checkbox" autocomplete="off"
+                   class="mt-1 mr-2" style="min-width:1.15rem;height:1.15rem" aria-describedby="googleLineInfo">
+            <span>Googleの店舗情報にある「LINE」から初めて友だち追加しました <small>（任意）</small></span>
+          </label>
+          <small class="d-block" id="googleLineInfo">チェックなしでもご予約いただけます。<br>ご回答は予約・来店・会計の記録と照合し、店舗ごとの集計に使います。</small>
+        </div>
         <input type="submit" class="mt-4 btn btn-primary btn-submit" value="送信">
       </form>
       <!-- 2026-09-11 自動送信できなかった時の逃げ道：内容を表示してトークに貼り付けてもらう -->
@@ -376,6 +384,12 @@
         });
     }
 
+    // Never restore a previous visitor's choice on back/forward navigation.
+    window.addEventListener("pageshow", () => {
+      const choice = document.getElementById("googleLineFirst");
+      if (choice) choice.checked = false;
+    });
+
     function buildMessage(form, cfg) {
       const name = form.name.value;
       const phone = form.phone.value;
@@ -385,7 +399,10 @@
       const schedule2 = form.schedule2.value;
       const schedule3 = form.schedule3.value;
       const remarks = form.remarks.value;
-      return `${name} 様\n${phone}\n${menu}\n${stylist}\n${schedule1}\n${schedule2}\n${schedule3}\n${remarks}\n\n${cfg.thanks_message || ""}`;
+      const choice = form.querySelector("#googleLineFirst");
+      const declaration = FORM_KEY === "new" && choice && choice.checked
+        ? "\n\n初回の追加経路：Googleの店舗情報のLINEボタン（ヘア川崎店）" : "";
+      return `${name} 様\n${phone}\n${menu}\n${stylist}\n${schedule1}\n${schedule2}\n${schedule3}\n${remarks}\n\n${cfg.thanks_message || ""}${declaration}`;
     }
 
     async function main() {
