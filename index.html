@@ -44,6 +44,22 @@
     label { margin-top: 16px; font-weight: 700; }
     .btn-submit { min-width: 120px; }
     .loading { padding: 32px; text-align: center; color: #555; }
+    /* 日付を選ぶまで、時間は押せない（2026-12-30） */
+    .need-date .xdsoft_time_variant { visibility: hidden; }
+    .need-date .xdsoft_time_box { position: relative; pointer-events: none; }
+    .need-date .xdsoft_time_box::after {
+      content: "先に\A日付を\A選んで\Aください";
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: pre;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #555;
+    }
   </style>
 </head>
 <body>
@@ -415,7 +431,13 @@
         validateOnBlur: false,
         // 定休日・臨時休業・当日で枠が残っていない日は選べない
         beforeShowDay: (date) => [hasSlots(hours, date, menuSelect.value), ""],
-        // onGenerate は再描画のたびに古い日付で上書きするので使わない（2026-09-08 ライブ検証）
+        // onGenerate は再描画のたびに古い日付で上書きするので、時間の計算には使わない（2026-09-08 ライブ検証）
+        // ここでは、欄に入っている日付とカレンダーの日付が同じ時だけ時間を押せるようにする。
+        // 日付を選ばずに時間だけ押すと、今日の22:00や休みの日が入ってしまうため（2026-12-30）
+        onGenerate: function (currentTime, input) {
+          const chosen = String(input.val() || "").slice(0, 10);
+          this.toggleClass("need-date", chosen !== formatDateTime(currentTime).slice(0, 10));
+        },
         onShow: function (currentTime) {
           this.setOptions({ allowTimes: allowedTimes(hours, currentTime || new Date(), menuSelect.value) });
         },
