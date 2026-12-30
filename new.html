@@ -458,6 +458,15 @@
               });
             }, 0);
           }
+          // 夜は当日の枠が無く、長い時間の一覧が下まで送られている。日付を押して一覧が短くなると欄が白く見えるので、
+          // 白くなった時だけ、一覧をいちばん上に戻す（2026-12-30）
+          setTimeout(function () {
+            const box = picker.find(".xdsoft_time_box")[0];
+            const list = picker.find(".xdsoft_time_variant")[0];
+            if (box && list && list.getBoundingClientRect().bottom <= box.getBoundingClientRect().top + 1) {
+              $(box).trigger("scroll_element.xdsoft_scroller", [0]);
+            }
+          }, 60);
         },
         onChangeDateTime: function (currentTime) {
           this.setOptions({ allowTimes: allowedTimes(hours, currentTime || new Date(), menuSelect.value) });
